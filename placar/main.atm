@@ -1,0 +1,103 @@
+require "atmos.env.pico"
+set pico = require "pico"
+
+pico.zet.view @{
+    fullscreen=true, title="FrescoGO! v5.3.0"
+}
+pico.zet.color.clear "white"
+
+;; shared game state (grows in later steps)
+val G = @{
+    tempo  = 300,
+    quedas = 0,
+    total  = 0,
+    nomes  = @{ "Atleta 1", "Atleta 2" },
+    golpes = @{ 0, 0 },
+    pontos = @{ 0, 0 },
+}
+
+spawn { ;; TIMER RECT + TEXT
+    every :draw {
+        pico.zet.color.draw "black"
+        pico.output.draw.rect @{
+            '%', x=0.5, y=(1.5/8), w=(3/11), h=(3/8)
+        }
+        pico.zet.color.draw "white"
+        pico.output.draw.text("05:00", @{
+            '%', x=0.5, y=(1.25/8), h=0.14
+        })
+    }
+}
+
+spawn { ;; NAMES (left + right)
+    every :draw {
+        pico.zet.color.draw "blue"
+        pico.output.draw.text(G.nomes[1], @{
+            '%', x=(2/11), y=(2.25/8), h=0.09
+        })
+        pico.output.draw.text(G.nomes[2], @{
+            '%', x=(9/11), y=(2.25/8), h=0.09
+        })
+    }
+}
+
+spawn { ;; MIDDLE BAND + DROPS
+    every :draw {
+        pico.zet.color.draw "white"
+        pico.output.draw.rect @{
+            '%', x=0.5, y=0.5, w=1, h=(2/8)
+        }
+        pico.zet.color.draw "red"
+        pico.output.draw.oval @{
+            '%', x=0.5, y=0.5, w=(1.5/8), h=(1.5/8)
+        }
+        pico.zet.color.draw "white"
+        pico.output.draw.text(G.quedas, @{
+            '%', x=0.5, y=0.5, h=0.11
+        })
+    }
+}
+
+spawn { ;; BOTTOM CENTER (total)
+    every :draw {
+        pico.zet.color.draw "black"
+        pico.output.draw.rect @{
+            '%', x=0.5, y=(6.5/8), w=(3/11), h=(3/8)
+        }
+        pico.zet.color.draw "white"
+        pico.output.draw.text(G.total, @{
+            '%', x=0.5, y=(6.25/8), h=0.14
+        })
+    }
+}
+
+spawn { ;; SIDE STATS (hits + points)
+    every :draw {
+        pico.zet.color.draw "black"
+        pico.output.draw.text(G.golpes[1], @{
+            '%', x=(2/11), y=(5.875/8), h=0.065
+        })
+        pico.output.draw.text(G.pontos[1], @{
+            '%', x=(2/11), y=(7.125/8), h=0.065
+        })
+        pico.output.draw.text(G.golpes[2], @{
+            '%', x=(9/11), y=(5.875/8), h=0.065
+        })
+        pico.output.draw.text(G.pontos[2], @{
+            '%', x=(9/11), y=(7.125/8), h=0.065
+        })
+    }
+}
+
+spawn { ;; GRID BORDERS (drawn last, on top)
+    every :draw {
+        pico.zet.style "stroke"
+        pico.zet.color.draw "black"
+        pico.output.draw.rect @{
+            '%', x=0.5, y=0.5, w=1, h=(2/8)
+        }
+        pico.zet.style "fill"
+    }
+}
+
+await(:quit)
